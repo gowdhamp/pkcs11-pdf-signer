@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pkcs11-pdf-signer"
+dynamic = ["version"]
+description = "Unofficial Linux wrapper to sign PDFs with Hypersecu HyperPKI USB tokens"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "pyhanko[pkcs11]==0.38.2",
+  "pypdf>=5",
+  "tzdata",
+]
+
+[project.optional-dependencies]
+build = ["pyinstaller==6.16.0"]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.scripts]
+pkcs11-pdf-signer = "pkcs11_pdf_signer.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "pkcs11_pdf_signer.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]

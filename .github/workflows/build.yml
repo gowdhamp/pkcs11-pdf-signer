@@ -1,0 +1,55 @@
+name: build
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: pytest -q
+
+  binary:
+    # Only the oldest-glibc image: its binary runs on Ubuntu 22.04+ and Debian 12+.
+    if: github.event_name != 'pull_request'
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./build.sh ubuntu:22.04
+      - name: Smoke test in a clean container
+        run: |
+          bin=dist/ubuntu-22.04/pkcs11-pdf-signer
+          for image in ubuntu:22.04 debian:12 ubuntu:24.04; do
+            docker run --rm -v "$PWD/$bin:/pkcs11-pdf-signer:ro" "$image" /pkcs11-pdf-signer --version
+          done
+      - run: mkdir out && cp dist/ubuntu-22.04/pkcs11-pdf-signer out/pkcs11-pdf-signer-ubuntu2204-x86_64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pkcs11-pdf-signer
+          path: out/*
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: binary
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - run: cd artifacts && sha256sum pkcs11-pdf-signer-* > SHA256SUMS && cat SHA256SUMS
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/*
+          generate_release_notes: true

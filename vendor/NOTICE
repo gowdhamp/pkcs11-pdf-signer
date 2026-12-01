@@ -1,0 +1,52 @@
+THIRD-PARTY NOTICE for the files in this vendor/ directory
+==========================================================
+
+This repository (pkcs11-pdf-signer) is an UNOFFICIAL, independent, community
+project. It is not affiliated with, authorized, sponsored, endorsed or supported
+by Hypersecu Information Systems Inc, Feitian Technologies Co., Ltd., Chartered
+Information Systems Pvt. Ltd., India PKI / CCA India, or any Certifying Authority.
+
+Files and ownership
+-------------------
+lib/libcastle_v2.so.1.0.0   HyperPKI Linux PKCS#11 library from the package
+readme                      "HYP2003-Linux-x86_64-FIPS140-3" (redist/ and top-level
+                            readme), obtained from the vendor's public download
+                            page. Copyright (C) 2023 Hypersecu Information
+                            Systems. All rights belong to Hypersecu Information
+                            Systems Inc and/or their licensors (including any
+                            upstream authors and embedded third-party components
+                            such as mbedTLS). Their own terms continue
+                            to apply to these files.
+certs/CCAIndia2022.cer      Public root CA certificate "CCA India 2022" (India PKI).
+                            Public information, published by its issuer.
+
+Status
+------
+* These files are redistributed UNMODIFIED, byte for byte. Their SHA-256 sums
+  are listed in SHA256SUMS (check with: cd vendor && sha256sum -c SHA256SUMS).
+* They are included only so that the tool works out of the box with the token
+  they belong to. They remain the property of their owners; this project makes
+  no claim over them. If you do not accept the owners' terms, do not use or
+  redistribute these files.
+* The tool finds the PKCS#11 library at vendor/lib/ (inside the PyInstaller
+  bundle as well), or at the path in HYP_MODULE. Verification trusts
+  certs/CCAIndia2022.cer by default.
+* Not included on purpose: write your own narrow udev rule for your token's
+  vid:pid, and never add personal certificates or keys to this directory.
+
+Trademarks
+----------
+"Hypersecu", "HyperPKI", "HYP2003", "ePass2003" and "FEITIAN" are trademarks or
+product names of their respective owners and are used only to identify
+compatible hardware. No logos are included.
+
+Removal on request
+------------------
+If you are a rights holder and want any of these files removed, contact:
+    open an issue in this repository's issue tracker
+The files will be removed promptly (and from the repository history on request).
+
+Deliberately NOT included
+-------------------------
+The HyperPKIMgr GUI binary, config.sh / unconfig.sh / nssdb.sh, language files,
+icons, version-control metadata, and any personal or private certificate or key.
