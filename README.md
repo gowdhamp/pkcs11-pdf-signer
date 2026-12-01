@@ -11,8 +11,17 @@ PKCS#11 library. Built on [pyHanko](https://github.com/MatthiasValvekens/pyHanko
 
 ## Install
 
-Download the single-file x86_64 binary (`ubuntu2204` build: Ubuntu 22.04+, Debian 12+) from Releases and check it
-with `sha256sum -c SHA256SUMS`. `/tmp` must not be mounted `noexec` (or set `TMPDIR`). From source (Python 3.11+):
+Prebuilt single-file binary (x86-64 Linux, built on Ubuntu 22.04; works on Ubuntu 22.04+ and Debian 12+):
+
+```sh
+curl -LO https://github.com/gowdhamp/pkcs11-pdf-signer/releases/download/v1.0.0/pkcs11-pdf-signer-ubuntu2204-x86_64
+curl -LO https://github.com/gowdhamp/pkcs11-pdf-signer/releases/download/v1.0.0/SHA256SUMS
+sha256sum -c --ignore-missing SHA256SUMS
+sudo install -m755 pkcs11-pdf-signer-ubuntu2204-x86_64 /usr/local/bin/pkcs11-pdf-signer
+pkcs11-pdf-signer --help
+```
+
+`/tmp` must not be mounted `noexec` (or set `TMPDIR`). From source (Python 3.11+):
 `pip install .`. You also need USB access to the token (a udev rule for its vid:pid; `list-devices` shows it) and
 `pcscd` stopped if it holds the token.
 
