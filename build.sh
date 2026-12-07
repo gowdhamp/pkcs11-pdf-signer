@@ -40,6 +40,7 @@ docker run --rm \
       --name pkcs11-pdf-signer \
       --paths src \
       --add-binary vendor/lib/libcastle_v2.so.1.0.0:vendor/lib \
+      --add-data src/pkcs11_pdf_signer/webui:pkcs11_pdf_signer/webui \
       --add-data vendor/certs:vendor/certs \
       --add-data vendor/NOTICE:vendor \
       --add-data vendor/SHA256SUMS:vendor \

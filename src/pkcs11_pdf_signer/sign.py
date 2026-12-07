@@ -187,27 +187,31 @@ def open_session(s: Settings, pin: str):
     return open_pkcs11_session(s.module, slot_no=slots.index(slot), user_pin=pin)
 
 
+def make_signer(s: Settings, sess, certs: dict, label: str):
+    """(pyHanko PKCS11Signer, signer name) for the certificate ``label`` (default: the only one)."""
+    from pyhanko.sign.pkcs11 import PKCS11Signer
+    if not label and len(certs) == 1:
+        label = next(iter(certs))
+    if label not in certs:
+        raise ConfigError("set HYP_CERT_LABEL; certificate labels on the token: "
+                          + (", ".join(repr(k) for k in certs) or "none"))
+    cert = certs[label]
+    vendor = [c for f in glob.glob(vendor_path("certs", "*")) for c in load_certs(f)]
+    signer = PKCS11Signer(sess, cert_label=label, key_label=label,
+                          ca_chain=build_chain(cert, list(certs.values()) + vendor))
+    cn = cert.subject.native.get("common_name")
+    return signer, (cn if isinstance(cn, str) else cn[0]) if cn else label
+
+
 def sign_files(s: Settings, jobs: list[tuple[str, str, int, Box]], pin: str, report) -> list[str]:
     """Sign each (input, output, page, box) in one token session; returns one message per failure."""
-    from pyhanko.sign.pkcs11 import PKCS11Signer
     with token_errors():
         sess = open_session(s, pin)
     errors = []
     try:
         with token_errors():
             certs = read_certs(sess)
-        label = s.cert_label
-        if not label and len(certs) == 1:
-            label = next(iter(certs))
-        if label not in certs:
-            raise ConfigError("set HYP_CERT_LABEL; certificate labels on the token: "
-                              + (", ".join(repr(k) for k in certs) or "none"))
-        cert = certs[label]
-        vendor = [c for f in glob.glob(vendor_path("certs", "*")) for c in load_certs(f)]
-        signer = PKCS11Signer(sess, cert_label=label, key_label=label,
-                              ca_chain=build_chain(cert, list(certs.values()) + vendor))
-        cn = cert.subject.native.get("common_name")
-        name = (cn if isinstance(cn, str) else cn[0]) if cn else label
+        signer, name = make_signer(s, sess, certs, s.cert_label)
         for inp, out, page, box in jobs:
             try:
                 sign_pdf(s, signer, read_input(inp), out, name, page, box)

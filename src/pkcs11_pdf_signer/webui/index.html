@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF signer</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>PDF signer</h1>
+  <span id="mock-badge" class="badge" hidden>MOCK TOKEN</span>
+  <span class="spacer"></span>
+  <span class="muted">Unofficial Linux signer for Hypersecu tokens</span>
+</header>
+<main>
+  <aside>
+    <section>
+      <h2>1. Document</h2>
+      <label class="file" id="drop">
+        <input type="file" id="file" accept="application/pdf,.pdf">
+        <span id="file-label">Choose a PDF or drop it here</span>
+      </label>
+    </section>
+    <section>
+      <h2>2. Certificate</h2>
+      <div class="row">
+        <select id="cert" aria-label="Certificate"></select>
+        <button type="button" id="refresh" class="ghost" title="Reload the list from the token">Reload</button>
+      </div>
+    </section>
+    <section>
+      <h2>3. Details</h2>
+      <label>Reason <input id="reason" autocomplete="off" placeholder="e.g. Approved"></label>
+      <label>Location <input id="location" autocomplete="off" placeholder="e.g. Chennai"></label>
+      <label class="check"><input type="checkbox" id="visible" checked> Visible signature</label>
+    </section>
+    <section id="pos-section">
+      <h2>4. Position</h2>
+      <p class="muted small" id="pos-hint">Drag a rectangle on the page where the signature should appear.</p>
+      <div id="pos-info" class="small"></div>
+      <div id="env-wrap" hidden>
+        <p class="muted small">For headless signing, paste into <code>.env</code> or the environment:</p>
+        <textarea id="env-line" readonly rows="2" spellcheck="false" aria-label="Signature position as HYP_PAGE and HYP_BOX settings"></textarea>
+        <button type="button" id="copy" class="ghost">Copy</button>
+      </div>
+      <button type="button" id="clear" class="ghost" hidden>Clear rectangle</button>
+    </section>
+    <section>
+      <h2>5. Sign</h2>
+      <label>Token PIN <input type="password" id="pin" autocomplete="off" inputmode="numeric"></label>
+      <button type="button" id="sign" class="primary" disabled>Sign PDF</button>
+      <div id="status" role="status" aria-live="polite"></div>
+      <a id="download" class="button" hidden>Download signed PDF</a>
+    </section>
+  </aside>
+  <section id="viewer-wrap">
+    <div class="toolbar">
+      <span id="page-info" class="muted">No document</span>
+      <span class="spacer"></span>
+      <label class="inline">Zoom
+        <select id="zoom">
+          <option value="fit" selected>Fit width</option>
+          <option value="1">100%</option><option value="1.5">150%</option><option value="2">200%</option>
+        </select>
+      </label>
+    </div>
+    <div id="viewer"><div class="empty">Upload a PDF to begin.</div></div>
+  </section>
+</main>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>

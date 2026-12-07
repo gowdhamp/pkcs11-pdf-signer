@@ -12,6 +12,7 @@ dependencies = [
   "pyhanko[pkcs11]==0.38.2",
   "pypdf>=5",
   "tzdata",
+  "flask>=3",
 ]
 
 [project.optional-dependencies]
@@ -23,6 +24,9 @@ pkcs11-pdf-signer = "pkcs11_pdf_signer.cli:main"
 
 [tool.setuptools.dynamic]
 version = { attr = "pkcs11_pdf_signer.__version__" }
+
+[tool.setuptools.package-data]
+pkcs11_pdf_signer = ["webui/*.html", "webui/static/*", "webui/static/pdfjs/*"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

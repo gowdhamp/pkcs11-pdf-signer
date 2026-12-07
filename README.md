@@ -44,6 +44,22 @@ because repeated wrong PINs lock the token.
 Exit codes: 0 ok, 1 internal error, 2 usage/config/input error, 3 token, PIN or signing failure, 4 verification
 failed, 130 interrupted. Errors are single-line messages; `HYP_DEBUG=1` adds a traceback for internal errors.
 
+## Web UI
+
+    pkcs11-pdf-signer --web [--host 127.0.0.1] [--port 8080]   # then open http://127.0.0.1:8080/
+
+Upload a PDF in the browser, pick the certificate read from the token, fill in reason and location, drag a rectangle
+on the page for the signature (the page and rectangle are also shown as ready-to-paste `HYP_PAGE=` / `HYP_BOX=` lines for `.env`, for headless signing), enter the PIN, sign and download the result. It uses the same signing code, and the
+same settings (`.env`, `HYP_*`, `--device-name`, `--module`, `--timezone`, `--text`, ...), as the CLI. Run it on the
+machine the token is plugged into. All assets (including pdf.js) are served locally, so no internet is needed.
+
+The PIN is typed in the page, used for that one request and never logged or stored (a server-side `HYP_PIN` is used
+only if the field is left empty). Uploads are held in memory and the temporary output directory is removed after each
+request. There is no authentication and no TLS: keep the default loopback address and reach it through an SSH tunnel
+(`ssh -L 8080:127.0.0.1:8080 server`); a warning is printed for any non-loopback `--host`. Cross-origin POSTs are
+refused. `--mock-token` serves software test keys (PIN `1234`) for trying the UI without a token; its signatures are
+not trusted.
+
 ## Build
 
     ./build.sh [ubuntu:22.04 | debian:12 | ubuntu:24.04]     # Docker -> dist/<image>/pkcs11-pdf-signer
